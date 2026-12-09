@@ -1,0 +1,70 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+version = "${mod_version}+${minecraft_version}-neoforge"
+group = mod_group_id
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories.clear()
+repositories {
+    maven { url = uri('file:///C:/Users/Taintsun/Documents/deepseek-harness/default-workspace/gca-resident-patch/local-maven') }
+    // 官方 maven 优先（国内需代理），ForgeCDN 与 Mojang 库作为镜像/补充
+    maven { url = 'https://maven.neoforged.net/releases' }
+    maven { url = 'https://neoforged.forgecdn.net/releases' }
+    maven { url = 'https://neoforged.forgecdn.net/mojang' }
+    maven { url = 'https://libraries.minecraft.net' }
+    mavenCentral()
+}
+
+dependencies {
+    // Xaero 小地图：仅编译期引用（玩家自己装对应加载器的版本）
+    compileOnly files('libs/xaerominimap-fabric-1.21.1-26.6.0.jar')
+}
+
+neoForge {
+    version = "${neo_version}"
+
+    runs {
+        client {
+            client()
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+processResources {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "mobtracker",
+  "version": "${version}",
+  "name": "生物追踪",
+  "description": "Search mobs and item sources, point at the target. Client only.",
+  "authors": [
+    "Taintsun"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.local.mobtracker.MobTrackerClient"
+    ]
+  },
+  "mixins": [
+    "mobtracker.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "fabric-api": "*"
+  }
+}

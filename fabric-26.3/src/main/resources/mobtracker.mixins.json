@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.local.mobtracker.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "dev.local.mobtracker.MixinGate",
+  "client": [
+    "XaeroMinimapRenderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

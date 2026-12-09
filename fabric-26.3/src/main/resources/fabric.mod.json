@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "mobtracker",
+  "version": "1.0.0",
+  "name": "生物追踪",
+  "description": "Search mobs and item sources, point at the target, and mark it on Xaero maps. Client only.",
+  "authors": [
+    "local"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "mixins": [
+    "mobtracker.mixins.json"
+  ],
+  "entrypoints": {
+    "client": [
+      "dev.local.mobtracker.MobTrackerClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "26.3",
+    "fabric-api": "*"
+  },
+  "icon": "assets/mobtracker/icon.png"
+}
