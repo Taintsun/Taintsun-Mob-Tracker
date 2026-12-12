@@ -76,6 +76,24 @@ public final class XaeroBridge {
         return 1.0;
     }
 
+    /**
+     * True when Xaero keeps the minimap north-up. When this is false the whole map is
+     * rotated by the player's yaw, so markers have to be rotated the same way.
+     */
+    public static boolean northLocked(int width, int height) {
+        try {
+            Class<?> utils = Class.forName("xaero.hud.minimap.config.util.MinimapConfigClientUtils");
+            Object value = utils.getMethod("getEffectiveNorthLocked", int.class, int.class)
+                    .invoke(null, width, height);
+            if (value instanceof Boolean locked) {
+                return locked;
+            }
+        } catch (Throwable ignored) {
+        }
+        // Unknown: assume north-up, which is the behaviour of older versions.
+        return true;
+    }
+
     /** Screen rect {x, y, side, side} of the top-right minimap, or null. */
     public static int[] rect(int guiWidth) {
         int side = side();

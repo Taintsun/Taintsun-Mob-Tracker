@@ -28,8 +28,6 @@ public final class WorldMapMarker {
     private static boolean fieldsResolved;
     private static double lastRatio = Double.NaN;
     private static double ratioScaleRef = Double.NaN;
-    private static double lastScreenX = Double.NaN;
-    private static double lastScreenY = Double.NaN;
 
     private WorldMapMarker() {
     }
@@ -152,12 +150,7 @@ public final class WorldMapMarker {
         double sx = halfW + (pos.x - cx) * pxPerBlock;
         double sy = halfH + (pos.z - cz) * pxPerBlock;
 
-        if (!Double.isNaN(lastScreenX)) {
-            sx = lastScreenX + (sx - lastScreenX) * 0.45;
-            sy = lastScreenY + (sy - lastScreenY) * 0.45;
-        }
-        lastScreenX = sx;
-        lastScreenY = sy;
+        // No smoothing: the map does not interpolate either, so this only lags.
         sx = Math.round(sx);
         sy = Math.round(sy);
 

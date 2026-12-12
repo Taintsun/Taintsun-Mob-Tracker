@@ -30,10 +30,14 @@ Requirements: Fabric API for the Fabric builds. Xaero's Minimap / World Map are 
 | `Y` | Stop tracking |
 | Left `Alt` | Track the item hovered in a container |
 
+## Version
+
+1.0.1 — UI and mob names follow the game language, English/ID search, minimap marker rotation, world map marker timing.
+
 ## Download
 
 - CurseForge: <https://www.curseforge.com/minecraft/mc-mods/taintsuns-mob-tracker>
-- Modrinth: <https://modrinth.com/mod/mob-tracker>
+- Modrinth: <https://modrinth.com/mod/taintsuns-mob-tracker>
 
 ## Building
 

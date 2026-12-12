@@ -24,11 +24,8 @@ public final class WorldMapMarker {
     private static Field mouseBlockPosX;
     private static Field mouseBlockPosZ;
     private static boolean fieldsResolved;
-    private static long lastLog;
     private static double lastRatio = Double.NaN;
     private static double ratioScaleRef = Double.NaN;
-    private static double lastScreenX = Double.NaN;
-    private static double lastScreenY = Double.NaN;
 
     private WorldMapMarker() {
     }
@@ -155,24 +152,9 @@ public final class WorldMapMarker {
         double sx = halfW + (pos.x - cx) * pxPerBlock;
         double sy = halfH + (pos.z - cz) * pxPerBlock;
 
-        if (!Double.isNaN(lastScreenX)) {
-            sx = lastScreenX + (sx - lastScreenX) * 0.45;
-            sy = lastScreenY + (sy - lastScreenY) * 0.45;
-        }
-        lastScreenX = sx;
-        lastScreenY = sy;
+        // No smoothing: the map does not interpolate either, so this only lags.
         sx = Math.round(sx);
         sy = Math.round(sy);
-
-        long now = System.currentTimeMillis();
-        if (now - lastLog > 1000) {
-            lastLog = now;
-            System.out.println("[mobtracker] wm cam=" + cx + "," + cz + " scale=" + scaleValue
-                    + " guiScale=" + guiScale + " mb=" + mbx + "," + mbz
-                    + " used=" + pxPerBlock + " pos=" + pos.x + "," + pos.z
-                    + " size=" + screen.width + "x" + screen.height
-                    + " -> " + sx + "," + sy);
-        }
 
         double margin = 6.0;
         double radius = RADIUS;

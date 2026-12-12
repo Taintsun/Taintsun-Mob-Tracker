@@ -32,6 +32,18 @@ public final class MinimapMarker {
         double px = (pos.x - player.getX()) / zoom;
         double py = (pos.z - player.getZ()) / zoom;
 
+        // With "north locked" off, Xaero rotates the whole map by the player's yaw.
+        // Rotate the world offset by the same angle so the dot keeps the real bearing.
+        if (!XaeroBridge.northLocked(rw, rh)) {
+            double angle = Math.toRadians(180.0 - player.getYRot());
+            double cos = Math.cos(angle);
+            double sin = Math.sin(angle);
+            double rotX = px * cos - py * sin;
+            double rotY = px * sin + py * cos;
+            px = rotX;
+            py = rotY;
+        }
+
         double cx = rx + rw / 2.0;
         double cy = ry + rh / 2.0;
         double edge = Math.min(rw, rh) / 2.0 - 3.0;

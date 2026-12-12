@@ -3,6 +3,7 @@ package dev.local.mobtracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -38,6 +39,23 @@ public final class Tracker {
     public static synchronized String selectedName() {
         return selectedName;
     }
+
+    /** Entity name in the player's language; falls back to the stored alias. */
+    public static String entityName(EntityType<?> type, String fallback) {
+        if (type != null) {
+            String s = type.getDescription().getString();
+            if (s != null && !s.isEmpty()) {
+                return s;
+            }
+        }
+        return fallback == null ? "" : fallback;
+    }
+
+    /** Name of the current target, in the player's language. */
+    public static synchronized String displayName() {
+        return entityName(selectedType, selectedName);
+    }
+
 
     public static synchronized Entity current() {
         Minecraft mc = Minecraft.getInstance();
@@ -206,11 +224,11 @@ public final class Tracker {
         List<Drops.Entry> entries = Drops.forItem(itemId);
         String itemName = stack.getHoverName().getString();
         if (entries.isEmpty()) {
-            return "没有生物会掉落 " + itemName;
+            return Component.translatable("mobtracker.chat.no_drops", itemName).getString();
         }
         Drops.Entry best = entries.get(0);
         selectType(best.type(), best.typeName());
-        return "追踪 " + itemName + " ← " + best.typeName();
+        return Component.translatable("mobtracker.chat.tracking", itemName, entityName(best.type(), best.typeName())).getString();
     }
 
     /** Selects a specific entity type (used by the item search screen). */
@@ -301,15 +319,21 @@ public final class Tracker {
         }
         Vec3 pos = lastKnownPos();
         if (pos == null) {
-            return "追踪: " + selectedName + " - 范围内没有";
+            return Component.translatable("mobtracker.hud.lost", displayName()).getString();
         }
         double dx = pos.x - player.getX();
         double dy = pos.y - player.getY();
         double dz = pos.z - player.getZ();
         double dist = Math.sqrt(dx * dx + dz * dz);
-        String vertical = Math.abs(dy) < 1.5 ? "" : String.format("  %s %.0f", dy > 0 ? "上" : "下", Math.abs(dy));
-        String prefix = current() != null ? "追踪" : "最后位置";
-        return String.format("%s: %s  %.0fm%s", prefix, selectedName, dist, vertical);
+        String vertical = "";
+        if (Math.abs(dy) >= 1.5) {
+            vertical = Component.translatable(dy > 0 ? "mobtracker.hud.up" : "mobtracker.hud.down",
+                    String.format("%.0f", Math.abs(dy))).getString();
+        }
+        String prefix = Component.translatable(current() != null
+                ? "mobtracker.hud.tracking" : "mobtracker.hud.last_known").getString();
+        return Component.translatable("mobtracker.hud.line", prefix, displayName(),
+                String.format("%.0f", dist), vertical).getString();
     }
 
     /** 0..7, 0 = straight ahead, increasing clockwise (right); -1 = no target. */

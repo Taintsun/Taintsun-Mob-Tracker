@@ -85,6 +85,7 @@ public final class Drops {
                 if (f.isEmpty()
                         || Pinyin.matches(e.itemName(), f)
                         || Pinyin.matches(e.typeName(), f)
+                        || matchesType(e, f)
                         || e.itemId().toLowerCase().contains(f)) {
                     out.add(e);
                 }
@@ -93,6 +94,21 @@ public final class Drops {
         out.sort(Comparator.comparing(Entry::itemName)
                 .thenComparing(Comparator.comparingDouble(Entry::score).reversed()));
         return out;
+    }
+
+
+    /** Matches the mob's name in the current game language, or its registry id. */
+    private static boolean matchesType(Entry e, String f) {
+        EntityType<?> t = e.type();
+        if (t == null) {
+            return false;
+        }
+        String lang = t.getDescription().getString().toLowerCase(java.util.Locale.ROOT);
+        if (lang.contains(f)) {
+            return true;
+        }
+        var id = BuiltInRegistries.ENTITY_TYPE.getKey(t);
+        return id != null && id.getPath().toLowerCase(java.util.Locale.ROOT).contains(f);
     }
 
     /** All mobs that drop the given item, best expected yield first. */
@@ -508,9 +524,11 @@ public final class Drops {
                     int amp = effect.getAmplifier();
                     String level = amp > 0 ? " " + roman(amp + 1) : "";
                     String time = mmss(effect.getDuration());
-                    parts.add(name + level + "，" + time);
+                    parts.add(net.minecraft.network.chat.Component
+                            .translatable("mobtracker.effect.with_time", name + level, time).getString());
                 }
-                return parts.isEmpty() ? "" : "（" + String.join(" / ", parts) + "）";
+                return parts.isEmpty() ? "" : net.minecraft.network.chat.Component
+                        .translatable("mobtracker.effect.suffix", String.join(" / ", parts)).getString();
             } catch (Throwable t) {
                 return "";
             }

@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -18,7 +19,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,51 +28,63 @@ import java.util.stream.Stream;
 /**
  * Non-kill item sources: shearing, milking, sniffing, brushing, structure loot.
  * Sources that point at a living mob are trackable; block/structure sources are not.
+ * Descriptions are translation keys resolved in the player's language.
  */
 public final class Sources {
-    /** description + optional entity id (null = not a mob). */
-    private record Source(String description, String entityId) {
+    /** translation key + args + optional entity id (null = not a mob). */
+    private record Source(String key, Object[] args, String entityId) {
     }
 
     private static final Map<String, List<Source>> BY_ITEM = new LinkedHashMap<>();
     private static boolean built;
 
-    private static final Map<String, String> SITE_NAMES = Map.of(
-            "desert_pyramid", "沙漠神殿",
-            "desert_well", "沙漠水井",
-            "ocean_ruin_cold", "寒带海底废墟",
-            "ocean_ruin_warm", "暖水海底废墟",
-            "trail_ruins_common", "古迹废墟",
-            "trail_ruins_rare", "古迹废墟（稀有）"
+    /** Archaeology site id -> translation key. */
+    private static final Map<String, String> SITE_KEYS = Map.of(
+            "desert_pyramid", "mobtracker.site.desert_pyramid",
+            "desert_well", "mobtracker.site.desert_well",
+            "ocean_ruin_cold", "mobtracker.site.ocean_ruin_cold",
+            "ocean_ruin_warm", "mobtracker.site.ocean_ruin_warm",
+            "trail_ruins_common", "mobtracker.site.trail_ruins",
+            "trail_ruins_rare", "mobtracker.site.trail_ruins_rare"
     );
 
-    private static void add(String itemId, String description, String entityId) {
-        BY_ITEM.computeIfAbsent(itemId, k -> new ArrayList<>()).add(new Source(description, entityId));
+    private static String tr(String key, Object... args) {
+        return Component.translatable(key, args).getString();
+    }
+
+    private static void add(String itemId, String key, String entityId) {
+        BY_ITEM.computeIfAbsent(itemId, k -> new ArrayList<>())
+                .add(new Source(key, new Object[0], entityId));
+    }
+
+    private static void add(String itemId, String key, Object[] args, String entityId) {
+        BY_ITEM.computeIfAbsent(itemId, k -> new ArrayList<>())
+                .add(new Source(key, args, entityId));
     }
 
     static {
-        add("minecraft:egg", "鸡会定期下蛋", "minecraft:chicken");
-        add("minecraft:brown_egg", "鸡会定期下蛋（棕色鸡）", "minecraft:chicken");
-        add("minecraft:blue_egg", "鸡会定期下蛋（蓝色鸡）", "minecraft:chicken");
-        add("minecraft:milk_bucket", "用桶对牛挤奶", "minecraft:cow");
-        add("minecraft:honey_bottle", "用玻璃瓶对蜂巢或蜂箱取蜜", "minecraft:bee");
-        add("minecraft:honeycomb", "用剪刀剪蜂巢（蜂巢保留）", "minecraft:bee");
-        add("minecraft:goat_horn", "山羊撞击方块时掉落", "minecraft:goat");
-        add("minecraft:torchflower_seeds", "嗅探兽挖掘获得", "minecraft:sniffer");
-        add("minecraft:pitcher_pod", "嗅探兽挖掘获得", "minecraft:sniffer");
-        add("minecraft:turtle_egg", "海龟在沙滩上产卵", "minecraft:turtle");
-        add("minecraft:armadillo_scute", "用刷子给犰狳刷毛", "minecraft:armadillo");
-        add("minecraft:wolf_armor", "用犰狳鳞甲合成（需要犰狳）", "minecraft:armadillo");
-        add("minecraft:white_wool", "用剪刀剪羊毛", "minecraft:sheep");
-        add("minecraft:sniffer_egg", "刷暖水海底废墟的可疑的沙子", null);
-        add("minecraft:dragon_egg", "击杀末影龙后在返回传送门生成", null);
-        add("minecraft:elytra", "末地船里的物品展示框", null);
-        add("minecraft:echo_shard", "远古城市战利品箱", null);
-        add("minecraft:disc_fragment_5", "远古城市战利品箱", null);
-        add("minecraft:music_disc_pigstep", "堡垒遗迹战利品箱", null);
-        add("minecraft:netherite_scrap", "烧炼远古残骸", null);
-        add("minecraft:heavy_core", "试炼密室的宝库", null);
-        add("minecraft:mace", "用重型核心与旋风棒合成", null);
+        add("minecraft:egg", "mobtracker.source.egg", "minecraft:chicken");
+        add("minecraft:brown_egg", "mobtracker.source.egg.brown", "minecraft:chicken");
+        add("minecraft:blue_egg", "mobtracker.source.egg.blue", "minecraft:chicken");
+        add("minecraft:milk_bucket", "mobtracker.source.milk", "minecraft:cow");
+        add("minecraft:honey_bottle", "mobtracker.source.honey_bottle", "minecraft:bee");
+        add("minecraft:honeycomb", "mobtracker.source.honeycomb", "minecraft:bee");
+        add("minecraft:goat_horn", "mobtracker.source.goat_horn", "minecraft:goat");
+        add("minecraft:torchflower_seeds", "mobtracker.source.sniffer_seeds", "minecraft:sniffer");
+        add("minecraft:pitcher_pod", "mobtracker.source.sniffer_seeds", "minecraft:sniffer");
+        add("minecraft:turtle_egg", "mobtracker.source.turtle_egg", "minecraft:turtle");
+        add("minecraft:armadillo_scute", "mobtracker.source.armadillo_scute", "minecraft:armadillo");
+        add("minecraft:wolf_armor", "mobtracker.source.wolf_armor", "minecraft:armadillo");
+        add("minecraft:white_wool", "mobtracker.source.wool", "minecraft:sheep");
+        add("minecraft:sniffer_egg", "mobtracker.source.sniffer_egg", (String) null);
+        add("minecraft:dragon_egg", "mobtracker.source.dragon_egg", (String) null);
+        add("minecraft:elytra", "mobtracker.source.elytra", (String) null);
+        add("minecraft:echo_shard", "mobtracker.source.ancient_city", (String) null);
+        add("minecraft:disc_fragment_5", "mobtracker.source.ancient_city", (String) null);
+        add("minecraft:music_disc_pigstep", "mobtracker.source.bastion", (String) null);
+        add("minecraft:netherite_scrap", "mobtracker.source.netherite_scrap", (String) null);
+        add("minecraft:heavy_core", "mobtracker.source.heavy_core", (String) null);
+        add("minecraft:mace", "mobtracker.source.mace", (String) null);
     }
 
     private Sources() {
@@ -115,7 +127,8 @@ public final class Sources {
                 }
                 String tail = normalized.substring(idx + "/loot_table/archaeology/".length());
                 String site = tail.substring(0, tail.length() - ".json".length());
-                String siteName = SITE_NAMES.getOrDefault(site, site);
+                String siteKey = SITE_KEYS.get(site);
+                String siteName = siteKey == null ? site : tr(siteKey);
                 try (InputStream in = Files.newInputStream(path)) {
                     JsonObject root = JsonParser.parseReader(
                             new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -157,7 +170,8 @@ public final class Sources {
                             String itemId = nameEl.getAsString();
                             double weight = entry.has("weight") ? entry.get("weight").getAsDouble() : 1.0;
                             double chance = weight / total * 100.0;
-                            add(itemId, String.format("刷可疑的方块（%s，约 %.0f%%）", siteName, chance), null);
+                            add(itemId, "mobtracker.source.archaeology",
+                                    new Object[]{siteName, String.format("%.0f", chance)}, null);
                         }
                     }
                 } catch (Throwable ignored) {
@@ -211,7 +225,7 @@ public final class Sources {
                 continue;
             }
             for (Source source : sources) {
-                out.add(new Hit(name, itemId, source.description(), resolveMob(source.entityId())));
+                out.add(new Hit(name, itemId, tr(source.key(), source.args()), resolveMob(source.entityId())));
             }
             if (out.size() >= 40) {
                 break;

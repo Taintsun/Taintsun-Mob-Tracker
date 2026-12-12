@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "mobtracker",
   "version": "${version}",
-  "name": "生物追踪",
+  "name": "Taintsun的生物追踪 (Taintsun's Mob Tracker)",
   "description": "Search mobs and item sources, point at the target. Client only.",
   "authors": [
     "Taintsun"

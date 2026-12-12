@@ -10,6 +10,7 @@ import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.slf4j.Logger;
@@ -69,7 +70,9 @@ public final class MobTrackerForge {
         Tracker.tick();
     }
 
-    @SubscribeEvent
+    private static long lastDotLog;
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onRenderGui(RenderGuiEvent.Post event) {
         GuiGraphics graphics = event.getGuiGraphics();
         Minecraft mc = Minecraft.getInstance();
@@ -85,14 +88,7 @@ public final class MobTrackerForge {
             drawArrow(graphics, center, 58, angle);
         }
 
-        // 旧方案：小地图红点由 HUD 覆盖绘制（1.0.1 改成 Xaero 内部标点）
-        if (XaeroBridge.isPresent() && Tracker.lastKnownPos() != null) {
-            int rawSide = XaeroBridge.side();
-            int guiScale = Math.max(1, Math.round((float) Minecraft.getInstance().getWindow().getWidth() / graphics.guiWidth()));
-            int side = Math.max(16, rawSide / guiScale);
-            int inset = 2;
-            MinimapMarker.draw(graphics, XaeroBridge.left() + inset, XaeroBridge.top() + inset, side, side);
-        }
+        // 1.0.1: 1.20.1 无 mixin，无法在小地图内部标点；小地图红点暂不绘制（世界地图标点可用）
     }
 
     private static void drawArrow(GuiGraphics graphics, int cx, int cy, double angle) {
