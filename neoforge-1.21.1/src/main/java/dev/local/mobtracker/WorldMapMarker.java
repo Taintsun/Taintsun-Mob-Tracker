@@ -4,14 +4,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
 
 import java.lang.reflect.Field;
 
 /**
- * Draws the tracked target on Xaero's world map screen. No mixin: NeoForge's screen
- * render event lets us draw after the screen. The map's pixels-per-block factor is
+ * Draws the tracked target on Xaero's world map screen. No mixin: Fabric's screen
+ * events let us render after the screen. The map's pixels-per-block factor is
  * calibrated from the block under the cursor so panning and zooming stay consistent.
  */
 public final class WorldMapMarker {
@@ -36,12 +34,21 @@ public final class WorldMapMarker {
         return screen != null && screen.getClass().getName().equals(GUI_MAP_CLASS);
     }
 
-    @SubscribeEvent
-    public static void onRenderPost(ScreenEvent.Render.Post event) {
-        if (!isWorldMap(event.getScreen())) {
-            return;
-        }
-        draw(event.getGuiGraphics(), event.getScreen(), event.getMouseX(), event.getMouseY());
+    /** Registers the world map overlay for every screen that gets opened. */
+    public static void register() {
+        // NeoForge：监听界面初始化 + 渲染后事件（由入口在构造时调用一次）
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                (net.neoforged.neoforge.client.event.ScreenEvent.Init.Post event) -> {
+                    if (isWorldMap(event.getScreen())) {
+                        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                                (net.neoforged.neoforge.client.event.ScreenEvent.Render.Post render) -> {
+                                    if (isWorldMap(render.getScreen())) {
+                                        draw(render.getGuiGraphics(), render.getScreen(),
+                                                render.getMouseX(), render.getMouseY());
+                                    }
+                                });
+                    }
+                });
     }
 
     private static boolean resolveFields(Screen screen) {
@@ -92,8 +99,8 @@ public final class WorldMapMarker {
         }
     }
 
-    private static void draw(GuiGraphics g, Screen screen, int mouseX, int mouseY) {
-        if (!resolveFields(screen)) {
+    public static void draw(GuiGraphics g, Screen screen, int mouseX, int mouseY) {
+        if (!isWorldMap(screen) || !resolveFields(screen)) {
             return;
         }
         Vec3 pos = Tracker.lastKnownPos();
@@ -162,6 +169,10 @@ public final class WorldMapMarker {
             radius = MIN_RADIUS;
         }
 
-        MinimapMarker.drawDot(g, sx, sy, radius);
+        if (MarkerAssets.active(MarkerAssets.SCOPE_MAP)) {
+            MinimapMarker.drawImage(g, sx, sy);
+        } else {
+            MinimapMarker.drawDot(g, sx, sy, radius);
+        }
     }
 }

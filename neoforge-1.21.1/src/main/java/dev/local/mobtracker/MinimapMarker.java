@@ -62,7 +62,16 @@ public final class MinimapMarker {
             dotRadius = Math.max(MIN_RADIUS, INSIDE_RADIUS * (edge / len));
         }
 
-        drawDot(g, x, y, dotRadius);
+        if (MarkerAssets.active(MarkerAssets.SCOPE_MAP)) {
+            drawImage(g, x, y);
+        } else {
+            drawDot(g, x, y, dotRadius);
+        }
+    }
+
+    /** Draws the selected marker image centred on the target position. */
+    public static void drawImage(GuiGraphics g, double centerX, double centerY) {
+        MarkerAssets.draw(g, centerX, centerY, MarkerAssets.SCOPE_MAP);
     }
 
     /** Draws the tracker dot (red circle with a dark outline) at screen coordinates. */

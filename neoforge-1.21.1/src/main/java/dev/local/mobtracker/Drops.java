@@ -54,6 +54,7 @@ public final class Drops {
     private static final Map<String, JsonObject> TABLES = new HashMap<>();
     private static final int MAX_DEPTH = 4;
     private static boolean built;
+    private static String builtLanguage = "";
 
     private Drops() {
     }
@@ -63,15 +64,34 @@ public final class Drops {
     }
 
     public static synchronized void ensureBuilt() {
-        if (built) {
+        String lang = currentLanguage();
+        if (built && lang.equals(builtLanguage)) {
             return;
+        }
+        if (built) {
+            // 语言变了：物品名、药水后缀、生物名都要重新按新语言解析
+            TABLES.clear();
+            BY_ITEM.clear();
         }
         try {
             build();
             built = true;
+            builtLanguage = lang;
         } catch (Throwable t) {
             System.out.println("[mobtracker] loot scan failed: " + t);
         }
+    }
+
+    private static String currentLanguage() {
+        try {
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc != null && mc.getLanguageManager() != null) {
+                return mc.getLanguageManager().getSelected();
+            }
+        } catch (Throwable ignored) {
+            // fall through
+        }
+        return "";
     }
 
     public static synchronized List<Entry> search(String filter) {

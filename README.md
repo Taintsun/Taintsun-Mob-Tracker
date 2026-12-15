@@ -7,9 +7,12 @@ A client-side Minecraft mod: search any mob or item source (Chinese, English, fu
 - **Unified search** – mob name, item name, full pinyin, pinyin initials, or the English ID
 - **Loot index** – built from the game's loot tables: drop chance and count range, plus enchanted-book and potion details
 - **Non-kill sources** – shearing, milking, honey, sniffer digging, archaeology, trading
-- **Tracking** – HUD shows the target name, distance and height direction, with an on-screen arrow
+- **Tracking** – HUD shows the target name, distance and height direction, with an on-screen arrow or full-screen elliptical indicator
 - **Container shortcut** – hover an item in any container and press Left Alt to open a pre-filled search
 - **Map markers** – optional dots on Xaero's Minimap and World Map
+- **Image markers** – use any local image (PNG / JPG / BMP / GIF / WebP; AVIF on Windows) as the tracked marker, with a built-in image editor (crop, 90° rotations, free angle, flip, zoom/pan, live preview)
+- **Separate map and screen markers** – own switch, image, aspect, size and edit per side, plus a "follow the other side" option
+- **Bug report screen** – build a zip with your description, environment, full log and latest crash report, copy a summary, or open the GitHub issues page
 
 ## Supported versions
 
@@ -32,7 +35,7 @@ Requirements: Fabric API for the Fabric builds. Xaero's Minimap / World Map are 
 
 ## Version
 
-1.0.1 — UI and mob names follow the game language, English/ID search, minimap marker rotation, world map marker timing.
+1.1.0 — image markers and editor, separate map / screen marker settings with follow, full-screen indicator modes, bug report screen, and the Forge 1.20.1 minimap Mixin fix.
 
 ## Download
 

@@ -26,32 +26,37 @@ public final class MobTrackerNeoForge {
     private static KeyMapping openKey;
     private static KeyMapping clearKey;
     private static KeyMapping pickKey;
+    private static KeyMapping markerKey;
 
     public MobTrackerNeoForge(IEventBus modBus, ModContainer container) {
         modBus.addListener(MobTrackerNeoForge::registerKeys);
         modBus.addListener(MobTrackerNeoForge::registerGuiLayers);
         NeoForge.EVENT_BUS.register(MobTrackerNeoForge.class);
         NeoForge.EVENT_BUS.register(ContainerTrack.class);
-        NeoForge.EVENT_BUS.register(WorldMapMarker.class);
+        WorldMapMarker.register();
         LOG.info("[mobtracker] neoforge 1.21.1 loaded");
     }
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {
         openKey = new KeyMapping("key.mobtracker.search", InputConstants.Type.KEYSYM,
-                InputConstants.KEY_T, CATEGORY);
+                InputConstants.KEY_COMMA, CATEGORY);
         clearKey = new KeyMapping("key.mobtracker.stop", InputConstants.Type.KEYSYM,
-                InputConstants.KEY_Y, CATEGORY);
+                InputConstants.KEY_PERIOD, CATEGORY);
+        markerKey = new KeyMapping("key.mobtracker.markers", InputConstants.Type.KEYSYM,
+                InputConstants.KEY_LBRACKET, CATEGORY);
         pickKey = new KeyMapping("key.mobtracker.pick", InputConstants.Type.KEYSYM,
                 InputConstants.KEY_LALT, CATEGORY);
         event.register(openKey);
         event.register(clearKey);
         event.register(pickKey);
+        event.register(markerKey);
     }
 
     private static void registerGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(
                 ResourceLocation.fromNamespaceAndPath(MOD_ID, "hud"),
-                (GuiGraphics graphics, net.minecraft.client.DeltaTracker delta) -> renderHud(graphics));
+                (GuiGraphics graphics, net.minecraft.client.DeltaTracker delta) ->
+                        HudRenderer.renderHud(graphics, delta.getGameTimeDeltaPartialTick(true)));
     }
 
     public static KeyMapping pickKey() {
@@ -70,80 +75,9 @@ public final class MobTrackerNeoForge {
         while (clearKey != null && clearKey.consumeClick()) {
             Tracker.clear();
         }
+        while (markerKey != null && markerKey.consumeClick()) {
+            mc.setScreen(new MarkerHubScreen());
+        }
         Tracker.tick();
-    }
-
-    private static void renderHud(GuiGraphics graphics) {
-        Minecraft mc = Minecraft.getInstance();
-        String line = Tracker.hudLine();
-        if (line == null) {
-            return;
-        }
-        int center = graphics.guiWidth() / 2;
-        graphics.drawString(mc.font, line, center - mc.font.width(line) / 2, 32, 0xFFFFFFFF, true);
-
-        double angle = Tracker.angleRadians();
-        if (!Double.isNaN(angle)) {
-            drawArrow(graphics, center, 58, angle);
-        }
-    }
-
-    private static void drawArrow(GuiGraphics graphics, int cx, int cy, double angle) {
-        double dx = Math.sin(angle);
-        double dy = -Math.cos(angle);
-        double px = -dy;
-        double py = dx;
-
-        double tipX = cx + dx * 11;
-        double tipY = cy + dy * 11;
-        double baseX = cx - dx * 5;
-        double baseY = cy - dy * 5;
-        double half = 6.0;
-
-        triangle(graphics,
-                tipX + dx * 1.6, tipY + dy * 1.6,
-                baseX - dx * 1.6 + px * (half + 1.4), baseY - dy * 1.6 + py * (half + 1.4),
-                baseX - dx * 1.6 - px * (half + 1.4), baseY - dy * 1.6 - py * (half + 1.4),
-                0xB0000000);
-        triangle(graphics,
-                tipX, tipY,
-                baseX + px * half, baseY + py * half,
-                baseX - px * half, baseY - py * half,
-                0xFFFFC93C);
-    }
-
-    private static void triangle(GuiGraphics graphics,
-                                 double x1, double y1,
-                                 double x2, double y2,
-                                 double x3, double y3,
-                                 int color) {
-        int minY = (int) Math.floor(Math.min(y1, Math.min(y2, y3)));
-        int maxY = (int) Math.ceil(Math.max(y1, Math.max(y2, y3)));
-        double[] xs = new double[3];
-        for (int y = minY; y <= maxY; y++) {
-            double yy = y + 0.5;
-            int n = 0;
-            n = edge(x1, y1, x2, y2, yy, xs, n);
-            n = edge(x2, y2, x3, y3, yy, xs, n);
-            n = edge(x3, y3, x1, y1, yy, xs, n);
-            if (n < 2) {
-                continue;
-            }
-            double left = Math.min(xs[0], xs[1]);
-            double right = Math.max(xs[0], xs[1]);
-            int x0 = (int) Math.round(left);
-            int x1i = (int) Math.round(right);
-            if (x1i > x0) {
-                graphics.fill(x0, y, x1i, y + 1, color);
-            }
-        }
-    }
-
-    private static int edge(double ax, double ay, double bx, double by, double y, double[] out, int n) {
-        if ((ay <= y && by > y) || (by <= y && ay > y)) {
-            double t = (y - ay) / (by - ay);
-            out[n++] = ax + t * (bx - ax);
-        }
-        return n;
     }
 }
