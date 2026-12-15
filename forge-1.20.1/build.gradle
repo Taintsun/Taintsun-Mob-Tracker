@@ -3,6 +3,7 @@ plugins {
     id 'idea'
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '6.0.24'
+    id 'org.spongepowered.mixin' version '0.7.38'
 }
 
 version = "${mod_version}+${minecraft_version}-forge"
@@ -43,7 +44,10 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     // Xaero 小地图：仅编译期引用（玩家自己装 Forge 版）
-    compileOnly files('libs/xaerominimap-forge-1.20.1.jar')
+    compileOnly files('../libs/xaero-1.20.1/xaerominimap-forge-1.20.1-26.6.0.jar')
+    // Mixin 注解处理器：生成 refmap，Forge 运行时自带 mixin 库
+    compileOnly 'org.spongepowered:mixin:0.8.5'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -66,8 +70,21 @@ processResources {
             mod_description        : mod_description
     ]
     inputs.properties replaceProperties
+    // mods.toml 含中文（生物追踪），显式指定 UTF-8，否则会用平台默认 GBK 写出乱码。
+    filteringCharset = 'UTF-8'
 
     filesMatching(['META-INF/mods.toml']) {
         expand replaceProperties
+    }
+}
+
+mixin {
+    add sourceSets.main, "mobtracker.refmap.json"
+    config "mobtracker.mixins.json"
+}
+
+jar {
+    manifest {
+        attributes('MixinConfigs': 'mobtracker.mixins.json')
     }
 }

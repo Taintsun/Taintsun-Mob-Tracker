@@ -164,6 +164,10 @@ public final class WorldMapMarker {
             radius = MIN_RADIUS;
         }
 
-        MinimapMarker.drawDot(g, sx, sy, radius);
+        if (MarkerAssets.active(MarkerAssets.SCOPE_MAP)) {
+            MinimapMarker.drawImage(g, sx, sy);
+        } else {
+            MinimapMarker.drawDot(g, sx, sy, radius);
+        }
     }
 }

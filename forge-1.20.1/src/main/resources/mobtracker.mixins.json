@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "dev.local.mobtracker.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "mobtracker.refmap.json",
+  "client": [
+    "XaeroMinimapRenderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

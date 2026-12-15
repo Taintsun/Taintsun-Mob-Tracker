@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "mobtracker",
-  "version": "1.0.1",
-  "name": "Taintsun的生物追踪 (Taintsun's Mob Tracker)",
+  "version": "1.1.0",
+  "name": "[Taintsun的生物追踪] Taintsun's Mob Tracker",
   "description": "Search mobs and item sources, point at the target, and mark it on Xaero maps. Client only.",
   "authors": [
     "local"

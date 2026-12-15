@@ -57,6 +57,11 @@ public final class Tracker {
     }
 
 
+    /** The tracked entity if it is still loaded, regardless of visibility. */
+    public static synchronized Entity liveTarget() {
+        return current();
+    }
+
     public static synchronized Entity current() {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
@@ -253,17 +258,30 @@ public final class Tracker {
     private static Entity nearestOfType(ClientLevel level, LocalPlayer player) {
         Entity best = null;
         double bestD = Double.MAX_VALUE;
+        Entity aimed = null;
+        double bestAim = 0.94;   // cos(约 20°)
         for (Entity e : level.entitiesForRendering()) {
             if (e.getType() != selectedType || !e.isAlive() || e.isRemoved()) {
                 continue;
             }
             double d = e.distanceToSqr(player);
-            if (d <= RANGE * RANGE && d < bestD) {
+            if (d > RANGE * RANGE) {
+                continue;
+            }
+            if (d < bestD) {
                 bestD = d;
                 best = e;
             }
+            // 准星附近的目标优先
+            Vec3 look = player.getLookAngle();
+            Vec3 to = e.position().add(0, e.getBbHeight() * 0.5, 0).subtract(player.getEyePosition()).normalize();
+            double dot = look.dot(to);
+            if (dot > bestAim) {
+                bestAim = dot;
+                aimed = e;
+            }
         }
-        return best;
+        return aimed != null ? aimed : best;
     }
 
     /** Called every client tick. */
