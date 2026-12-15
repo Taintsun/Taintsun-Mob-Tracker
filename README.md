@@ -1,4 +1,4 @@
-# Taintsun's Mob Tracker (生物追踪)
+# Taintsun's Mob Tracker (塔伊缇桑的生物追踪)
 
 A client-side Minecraft mod: search any mob or item source (Chinese, English, full pinyin, pinyin initials), point at the target, and keep a marker on your map.
 
@@ -29,8 +29,9 @@ Requirements: Fabric API for the Fabric builds. Xaero's Minimap / World Map are 
 
 | Key | Action |
 |---|---|
-| `T` | Open search |
-| `Y` | Stop tracking |
+| `,` | Open search |
+| `.` | Stop tracking |
+| `[` | Open the tracker hub (marker settings / indicator mode / bug report) |
 | Left `Alt` | Track the item hovered in a container |
 
 ## Version
